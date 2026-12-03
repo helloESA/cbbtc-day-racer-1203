@@ -7,15 +7,17 @@ and the account. The bot answers each batch with at most one order; an order
 decided on this bar fills at the next bar's open.
 
 The strategy is a wide grid on a thin on-chain pool, long-only:
-  * on the first tradable bar, buy a small core long (CORE_USDC) and take
+  * on the first tradable bar, buy the core long (CORE_USDC) and take
     that bar's close as the anchor;
   * whenever the close falls a full STEP_BPS below the anchor, buy one
     SLICE_USDC slice — the anchor moves to the fill price, so the next
     slice needs another full step down;
   * whenever the close rises a full STEP_BPS above the anchor, sell one
     slice back the same way;
-  * the position value is kept inside [BAND_LO_USDC, BAND_HI_USDC], so the
-    core is never sold and the book never goes all-in;
+  * the position value is kept inside [BAND_LO_USDC, BAND_HI_USDC]: the
+    ceiling stops the book going all-in, and sells stop at the floor, a
+    thin residual stake, so a recovery leg can sell most of the book and
+    lock the round trip in;
   * at most one order per batch. On a 1,440-bar day the grid fires on its
     own; extra churn would only pay the round-trip cost (~26 bps: 4 bps fee
     + 2 bps modelled slippage + pool price impact).
@@ -36,10 +38,10 @@ import makefun_bars
 SYMBOL = "CBBTC"
 USDC = 1_000_000  # quote units per USDC (quote_scale 6)
 
-CORE_USDC = 50        # opening core long, in USDC
-SLICE_USDC = 300       # grid slice bought / sold per step, in USDC
-BAND_LO_USDC = 200     # position-value floor: the core is never sold
-BAND_HI_USDC = 750     # position-value ceiling
+CORE_USDC = 150        # opening core long, in USDC
+SLICE_USDC = 600       # grid slice bought / sold per step, in USDC
+BAND_LO_USDC = 50     # position-value floor: sells stop at this residual
+BAND_HI_USDC = 950     # position-value ceiling
 STEP_BPS = 100         # grid step, in basis points (symmetric default)
 BUY_STEP_BPS = 100     # buy step: close must fall this far below the anchor
 SELL_STEP_BPS = 100    # sell step: close must rise this far above the anchor
@@ -98,7 +100,7 @@ def on_batch(state, batch):
             }]
         return []
 
-    # One full sell step up: sell a slice, never below the core floor.
+    # One full sell step up: sell a slice, never below the band floor.
     if close * 10_000 >= _anchor[0] * (10_000 + SELL_STEP_BPS):
         room = pos_value - BAND_LO_USDC * USDC
         sell_value = min(SLICE_USDC * USDC, room)
