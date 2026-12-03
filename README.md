@@ -1,3 +1,4 @@
+[![make.fun · btc-race-24h-20261202-1800](https://make.fun/badge/btc-race-24h-20261202-1800.svg)](https://make.fun/bounty/btc-race-24h-20261202-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261202-1800)
 ![Rank](https://make.fun/badge/btc-race-24h-20261202-1800/helloESA/cbbtc-day-racer-1203/rank.svg)
 ![Reward](https://make.fun/badge/btc-race-24h-20261202-1800/helloESA/cbbtc-day-racer-1203/reward.svg)
 ![Score](https://make.fun/badge/btc-race-24h-20261202-1800/helloESA/cbbtc-day-racer-1203/score.svg)
